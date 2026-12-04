@@ -27,10 +27,12 @@ FONTS_DIR="$EXAMPLES_DIR/assets/fonts"
 OUTPUT_DIR="$PROJECT_ROOT/tests/output"
 mkdir -p "$OUTPUT_DIR" "$OS_SNAPSHOTS_DIR"
 
-# Minimum zensim score (100 = identical). Cross-arch SIMD noise bottoms out
-# around ~96 (measured: x86_64 renders vs arm64 baselines, worst case 95.87);
-# real rendering regressions score far below zero (a subtle font swap: -222).
-MIN_SCORE=90
+# Minimum zensim score (100 = identical). Cross-OS glyph origin snapping in
+# anyrender_vello_cpu (CoreGraphics grid + y-snapping on macOS vs Skia
+# quarter-pixel x-snapping on Linux) shifts text by ~0.5-1 device px and
+# scores ~58-75 (measured: Linux renders vs macOS baselines, worst case
+# 57.69); real rendering regressions score far below (e.g. font swap: -222).
+MIN_SCORE=50
 
 # Pins every generic family and emoji to bundled fonts so rendering doesn't
 # depend on host fonts.

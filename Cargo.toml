@@ -26,21 +26,22 @@ python = ["pyo3"]
 pyo3 = { version = "0.30", features = ["extension-module", "abi3-py311"], optional = true }
 
 
-# Blitz rendering engine (pinned git rev; all blitz crates must share it)
-blitz-dom = { git = "https://github.com/DioxusLabs/blitz.git", rev = "e72650a6e67941852fddf025295cfee30c39ea32", features = [
+# Blitz rendering engine (exact pin so all four blitz crates stay in lockstep
+# and match anyrender/vello_cpu/fontique below)
+blitz-dom = { version = "=0.3.0-beta.6", features = [
   "tracing",
   # CSS float layout (opt-in upstream; several float fixes landed mid-2026)
   "floats",
 ] }
-blitz-html = { git = "https://github.com/DioxusLabs/blitz.git", rev = "e72650a6e67941852fddf025295cfee30c39ea32" }
-blitz-paint = { git = "https://github.com/DioxusLabs/blitz.git", rev = "e72650a6e67941852fddf025295cfee30c39ea32" }
-blitz-traits = { git = "https://github.com/DioxusLabs/blitz.git", rev = "e72650a6e67941852fddf025295cfee30c39ea32" }
+blitz-html = "=0.3.0-beta.6"
+blitz-paint = "=0.3.0-beta.6"
+blitz-traits = "=0.3.0-beta.6"
 
 # Anyrender - use the same version blitz uses (from crates.io)
-anyrender = "0.14"
-anyrender_vello_cpu = "0.18"
+anyrender = "0.15"
+anyrender_vello_cpu = "0.19"
 # Enable png feature for color emoji (SBIX bitmap) support - anyrender_vello_cpu doesn't enable it
-vello_cpu = { version = "0.3", default-features = false, features = ["png"] }
+vello_cpu = { version = "0.4", default-features = false, features = ["png"] }
 
 # Graphics primitives - use the same versions anyrender uses
 peniko = "0.6"
@@ -51,7 +52,7 @@ kurbo = "0.13"
 # a runtime dlopen instead of a link-time dependency (so Linux wheels don't
 # require fontconfig/libexpat on the host), and we need GenericFamily to map
 # custom fonts as generic-family fallbacks when no system fonts are available.
-fontique = { version = "0.12", features = ["fontconfig-dlopen"] }
+fontique = { version = "0.13", features = ["fontconfig-dlopen"] }
 
 # CLI
 clap = { version = "4", features = ["derive"] }
@@ -61,9 +62,9 @@ png = "0.18"
 zenjpeg = "0.8"
 webp = "0.3"
 
-# Resource fetching (src/net.rs). rustls backend, NOT native-tls: native-tls
-# links system OpenSSL on Linux, which manylinux containers don't ship a
-# modern version of (blitz-net hard-enables native-tls, hence our own provider).
+# Resource fetching (src/net.rs). Uses reqwest directly with the rustls backend
+# (not native-tls, so Linux manylinux wheels don't link system OpenSSL) and
+# gives direct control over request timeouts and client configuration.
 reqwest = { version = "0.13", default-features = false, features = [
   "rustls",
   "charset",

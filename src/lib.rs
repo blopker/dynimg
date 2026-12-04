@@ -917,6 +917,7 @@ async fn render_document(
                 background,
                 Default::default(),
                 &Rect::new(0.0, 0.0, render_width as f64, render_height as f64),
+                Default::default(),
             );
 
             paint_scene(

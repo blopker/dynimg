@@ -1,24 +1,23 @@
 ---
 name: update_deps
-description: Update all dependencies in this repo - Rust crates, the blitz git pin, Python/uv deps, and GitHub Actions versions. Use when the user asks to update/bump dependencies.
+description: Update all dependencies in this repo - Blitz & Rust crates, Python/uv deps, and GitHub Actions versions. Use when the user asks to update/bump dependencies.
 ---
 
 # Update dependencies (dynimg)
 
 Update in this order. After each stage, build/test before moving on so failures are attributable.
 
-## 1. Blitz git pin
+## 1. Blitz crates
 
-Blitz is pinned by git rev in `Cargo.toml` (blitz-dom, blitz-html, blitz-paint, blitz-traits — all must share the SAME rev).
+Blitz is pinned to an exact crates.io release in `Cargo.toml` (`blitz-dom`, `blitz-html`, `blitz-paint`, `blitz-traits` — all must share the SAME `=version`).
 
-1. Find the newest commit: `git ls-remote https://github.com/DioxusLabs/blitz.git HEAD`
-2. **Review the commit log since the last pin** — the user wants a survey of changes that could improve or simplify this codebase, not just a rev bump. Use cargo's bare clone:
-   `git -C ~/.cargo/git/db/blitz-* log --oneline <old-rev>..<new-rev>`
+1. Find the newest release on crates.io (REQUIRES a User-Agent header):
+   `curl -s -A 'dynimg-dep-check' https://crates.io/api/v1/crates/blitz-dom` → `.crate.max_version` (includes pre-releases like `0.3.0-beta.N`).
+2. **Review the commit log between the old and new tags** — the user wants a survey of changes that could improve or simplify this codebase, not just a version bump. Compare `v<old>..v<new>` on `https://github.com/DioxusLabs/blitz` (or inspect the unpacked crate's `Cargo.toml` in `~/.cargo/registry/src/`).
    Look for: feature flag changes in `packages/blitz-dom/Cargo.toml`, `DocumentConfig` changes, new CSS support, and anything touching workarounds in `src/lib.rs`/`src/net.rs`.
-3. Replace the rev in all blitz entries (replace_all), then `cargo update` + `command make dev`.
-4. Our pins for `anyrender*`, `vello_cpu`, `peniko`, `kurbo` MUST match the versions in blitz's Cargo.toml at that rev, or you get duplicate-crate type mismatches.
-5. The `[patch.crates-io]` parley pin and the direct `fontique` git dep must stay on the SAME rev as each other, and the patch must satisfy blitz's parley version requirement (see comments in Cargo.toml for why each exists). Verify:
-   `cargo tree -f '{p} {f}' -i yeslogic-fontconfig-sys --target x86_64-unknown-linux-gnu` → single fontique, features include `dlopen`.
+3. Update the version in all four `blitz-*` entries, then match our pins for `anyrender`, `anyrender_vello_cpu`, `vello_cpu`, `peniko`, `kurbo`, and `fontique` to the versions Blitz uses (otherwise you get duplicate-crate type mismatches). Then run `cargo update` + `command make dev`.
+4. Verify Linux fontconfig dlopen unification and no OpenSSL:
+   `cargo tree -f '{p} {f}' -i yeslogic-fontconfig-sys --target x86_64-unknown-linux-gnu` → single `fontique`, features include `dlopen`.
    `cargo tree -i openssl-sys --target x86_64-unknown-linux-gnu` → must error (no OpenSSL in graph).
 
 ## 2. Rust crates
