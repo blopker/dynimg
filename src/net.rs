@@ -1,9 +1,8 @@
 //! HTTP(S) resource fetching for renders.
 //!
-//! Replaces `blitz-net`, whose reqwest dependency hard-enables the
-//! `native-tls` backend and therefore links OpenSSL on Linux. Depending on
-//! reqwest directly with its rustls backend keeps the dependency graph pure
-//! Rust and the manylinux wheel builds self-contained.
+//! Used instead of `blitz-net` so we configure request timeouts and keep
+//! direct control over the `reqwest` client (and `rustls` TLS backend, avoiding
+//! system OpenSSL on Linux manylinux wheels).
 
 use blitz_traits::net::{NetHandler, NetProvider, Request};
 use bytes::Bytes;
